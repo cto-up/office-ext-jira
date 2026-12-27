@@ -1,0 +1,138 @@
+{
+  "$schema": "./node_modules/office-ext/schema/extension.json",
+  "id": "com.ctoup.jira",
+  "prefix": "ctoup_jira",
+  "version": "1.0.0",
+  "name": {
+    "en": "Jira links",
+    "fr": "Liens Jira"
+  },
+  "description": {
+    "en": "Links to Jira issues show their title, state and person.",
+    "fr": "Les liens vers les tickets Jira affichent leur titre, leur état et leur personne."
+  },
+  "author": "CTO UP",
+  "icon": "link",
+  "gets": [
+    {
+      "en": "A Jira link in a card, a page or a message says what it leads to",
+      "fr": "Un lien Jira dans une carte, une page ou un message dit où il mène"
+    },
+    {
+      "en": "The search finds the issues of your Jira, those assigned to you too",
+      "fr": "La recherche trouve les tickets de votre Jira, ceux qui vous sont assignés aussi"
+    },
+    {
+      "en": "An issue can be moved to Done from Office, after your yes",
+      "fr": "Un ticket peut passer à Terminé depuis Office, après votre accord"
+    }
+  ],
+  "category": "connect",
+  "keepsAboutPeople": {
+    "en": "Nothing. Office asks Jira, and the maker of this extension receives nothing.",
+    "fr": "Rien. Office interroge Jira, et la personne qui a fait cette extension ne reçoit rien."
+  },
+  "pictures": [
+    {
+      "file": "pictures/jira-links.png",
+      "alt": {
+        "en": "A Jira link in a chat, with its title and its state",
+        "fr": "Un lien Jira dans une discussion, avec son titre et son état"
+      }
+    }
+  ],
+  "source": "https://github.com/cto-up/office-ext-jira",
+  "provides": {
+    "links": [
+      {
+        "takesOver": "jira_cloud",
+        "tool": "Jira",
+        "kinds": [
+          {
+            "takesOver": "jira.issue",
+            "name": {
+              "en": "Issues",
+              "fr": "Tickets"
+            },
+            "links": ["https://{site}.atlassian.net/browse/{key}"],
+            "read": {
+              "path": "/rest/api/3/issue/{key}",
+              "query": {
+                "fields": "summary,status,assignee,reporter,updated,priority,issuetype"
+              },
+              "map": {
+                "id": "$.key",
+                "title": "$.fields.summary",
+                "state": "$.fields.status.name",
+                "person": "$.fields.assignee.displayName",
+                "updated": "$.fields.updated",
+                "url": "{base_url}/browse/{$.key}"
+              }
+            },
+            "fields": [
+              {
+                "label": {
+                  "en": "Priority",
+                  "fr": "Priorité"
+                },
+                "path": "$.fields.priority.name",
+                "type": "text"
+              },
+              {
+                "label": {
+                  "en": "Type",
+                  "fr": "Type"
+                },
+                "path": "$.fields.issuetype.name",
+                "type": "text"
+              }
+            ],
+            "search": {
+              "path": "/rest/api/3/search/jql",
+              "query": {
+                "jql": "text ~ \"{q}\" ORDER BY updated DESC",
+                "maxResults": "20",
+                "fields": "summary,status,assignee,reporter,updated,priority,issuetype"
+              },
+              "items": "$.issues"
+            },
+            "presets": [
+              {
+                "label": {
+                  "en": "Assigned to me",
+                  "fr": "Assignés à moi"
+                },
+                "q": "assignee = currentUser() AND resolution = Unresolved ORDER BY updated DESC"
+              },
+              {
+                "label": {
+                  "en": "Reported by me",
+                  "fr": "Signalés par moi"
+                },
+                "q": "reporter = currentUser() ORDER BY updated DESC"
+              }
+            ],
+            "actions": [
+              {
+                "key": "done",
+                "label": {
+                  "en": "Move to Done",
+                  "fr": "Passer à Terminé"
+                },
+                "call": {
+                  "method": "POST",
+                  "path": "/rest/api/3/issue/{key}/transitions",
+                  "body": {
+                    "transition": {
+                      "id": "31"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

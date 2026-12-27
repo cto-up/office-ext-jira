@@ -1,0 +1,25 @@
+{
+  "isLast": true,
+  "issues": [
+    {
+      "id": "10002",
+      "key": "ED-1",
+      "fields": {
+        "summary": "Main order flow broken",
+        "status": {
+          "name": "To Do"
+        },
+        "assignee": {
+          "displayName": "Mia Krystof"
+        },
+        "updated": "2026-01-18T23:50:27.000+0000",
+        "priority": {
+          "name": "High"
+        },
+        "issuetype": {
+          "name": "Bug"
+        }
+      }
+    }
+  ]
+}

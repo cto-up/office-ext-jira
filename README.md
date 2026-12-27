@@ -1,0 +1,35 @@
+# Jira links
+
+An extension of Office: links to Jira issues show their title, state and person. One file, `extension.json`: no code, no service. Office keeps the keys and makes the calls.
+
+It takes over what Office read by itself: the keys people gave, the lists on pages and the links go on.
+
+| File | Holds |
+| --- | --- |
+| `extension.json` | Which links are Jira's, what Office asks Jira, and where each word is in the answer |
+| `test/answers/` | Answers in the form of Jira's API: [an issue](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/), [a search](https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issue-search/) |
+| `test/links.test.mjs` | The links people paste, and what those answers give |
+
+To use it, read [docs/use-it.md](docs/use-it.md).
+
+## Work on it
+
+1. Run `npm install`, then `npm test`.
+   Check: the tests pass, and it ends with `0 problems`.
+2. Run `npm run dev`, give the address of a test organization that has a Jira key, and select **Allow** in the browser.
+   Check: a link to an issue shows its title. Ctrl+C removes it, and Office reads the links by itself again.
+
+> Note: it needs `office-ext` 0.2.1 or later, for `takesOver`.
+
+> Note: keep the English label of each action. An AI agent's right to use one goes by its name: **Move to Done**.
+
+## Release a version
+
+1. Raise `version` in `extension.json` and `package.json`.
+2. Push. Check: **test** is green under **Actions**.
+3. Run `npm run submit -- --office <the address of your Office>`, with the provider's key in `OFFICE_PROVIDER_KEY`.
+   Check: it prints `Submitted:`, and the address where you follow it.
+
+## License
+
+AGPLv3: see [LICENSE](LICENSE). Copyright (C) 2026 CTO UP.
