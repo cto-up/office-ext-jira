@@ -76,3 +76,25 @@ test("the key goes to the address given with it, and nowhere else", () => {
   assert.equal(tool.address, undefined);
   assert.equal(tool.hosts, undefined);
 });
+
+test("an issue is a ticket, and lists its sub-tasks", () => {
+  const issue = kind("jira.issue");
+  assert.equal(issue.is, "ticket");
+  const [list] = issue.related;
+  assert.equal(list.kind, "jira.issue");
+  assert.match(list.query.jql, /^parent = "\{key\}"/);
+  assert.equal(list.query.fields, issue.read.query.fields);
+});
+
+test("the steps offered are those of the issue, and Done stays", () => {
+  const { lookups, actions } = kind("jira.issue");
+  const [done, status] = actions;
+  assert.equal(done.key, "done");
+  const steps = lookups[status.params[0].optionsFrom];
+  assert.equal(steps.of, undefined);
+  assert.match(steps.path, /\{key\}\/transitions$/);
+  const answer = read("answers/transitions.json");
+  const names = answer.transitions.map((t) => at(t, steps.title));
+  assert.equal(names[0], "Close Issue");
+  assert.equal(at(answer.transitions[0], steps.id), "2");
+});

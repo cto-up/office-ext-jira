@@ -2,7 +2,7 @@
   "$schema": "./node_modules/office-ext/schema/extension.json",
   "id": "com.ctoup.jira",
   "prefix": "ctoup_jira",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "en": "Jira links",
     "fr": "Liens Jira"
@@ -54,6 +54,7 @@
               "en": "Issues",
               "fr": "Tickets"
             },
+            "is": "ticket",
             "links": ["https://{site}.atlassian.net/browse/{key}"],
             "read": {
               "path": "/rest/api/3/issue/{key}",
@@ -128,8 +129,56 @@
                     }
                   }
                 }
+              },
+              {
+                "key": "status",
+                "label": {
+                  "en": "Change status",
+                  "fr": "Changer l'état"
+                },
+                "call": {
+                  "method": "POST",
+                  "path": "/rest/api/3/issue/{key}/transitions",
+                  "body": {
+                    "transition": {
+                      "id": "{step}"
+                    }
+                  }
+                },
+                "params": [
+                  {
+                    "key": "step",
+                    "label": {
+                      "en": "Step",
+                      "fr": "Étape"
+                    },
+                    "type": "choice",
+                    "optionsFrom": "step",
+                    "required": true
+                  }
+                ]
               }
-            ]
+            ],
+            "related": [
+              {
+                "kind": "jira.issue",
+                "path": "/rest/api/3/search/jql",
+                "query": {
+                  "jql": "parent = \"{key}\" ORDER BY updated DESC",
+                  "maxResults": "5",
+                  "fields": "summary,status,assignee,reporter,updated,priority,issuetype"
+                },
+                "items": "$.issues"
+              }
+            ],
+            "lookups": {
+              "step": {
+                "path": "/rest/api/3/issue/{key}/transitions",
+                "items": "$.transitions",
+                "id": "$.id",
+                "title": "$.name"
+              }
+            }
           }
         ]
       }

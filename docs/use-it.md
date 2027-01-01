@@ -12,9 +12,13 @@
    Check: it shows the title and the state.
 4. Type words of an issue in the link picker, under **Jira**.
    Check: the issues are listed, 20 at most.
+5. Open an issue from its link.
+   Check: its sub-tasks are listed below it.
+6. Select **Change status**, and choose a step.
+   Check: only the steps Jira allows for that issue are offered, and Jira shows the new one.
 
 > Note: **Move to Done** uses the transition 31, which is Done in the workflow Jira gives by default. With another
-> workflow, Jira refuses it.
+> workflow, Jira refuses it: use **Change status**.
 
 > Note: the key goes to the address you gave, and nowhere else. The makers of this extension receive neither your key
 > nor your issues. A Jira you host yourself is not covered.
